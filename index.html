@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans, system-ui);
+      font-size: 14px;
+      color: var(--color-text-primary);
+      background: transparent;
+    }
+
+    h2.sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .app {
+      display: flex;
+      height: 600px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      overflow: hidden;
+      background: var(--color-background-primary);
+    }
+
+    .sidebar {
+      width: 200px;
+      border-right: 0.5px solid var(--color-border-tertiary);
+      background: var(--color-background-secondary);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-logo {
+      padding: 16px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+    }
+
+    .sidebar-logo span {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .sidebar-logo small {
+      display: block;
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-top: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      border-left-color: #534AB7;
+      font-weight: 500;
+    }
+
+    .nav-item i {
+      font-size: 16px;
+    }
+
+    .main {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 14px 20px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar h1 {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Employees */
+    .emp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .emp-card {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+
+    .emp-card:hover {
+      border-color: var(--color-border-secondary);
+    }
+
+    .emp-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .emp-name {
+      font-weight: 500;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .emp-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .tag-minor {
+      background: #FAEEDA;
+      color: #854F0B;
+    }
+
+    .tag-study {
+      background: #E6F1FB;
+      color: #185FA5;
+    }
+
+    .tag-exp {
+      background: #EAF3DE;
+      color: #3B6D11;
+    }
+
+    .tag-pm {
+      background: #EEEDFE;
+      color: #534AB7;
+    }
+
+    .tag-am {
+      background: #E1F5EE;
+      color: #0F6E56;
+    }
+
+    .emp-edit {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      font-size: 15px;
+    }
+
+    .emp-card:hover .emp-edit {
+      opacity: 1;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: var(--border-radius-md);
+      border: 0.5px solid var(--color-border-secondary);
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--color-text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--color-background-secondary);
+    }
+
+    .btn-primary {
+      background: #534AB7;
+      color: white;
+      border-color: #534AB7;
+    }
+
+    .btn-primary:hover {
+      background: #3C3489;
+    }
+
+    .btn-ai {
+      background: #1D9E75;
+      color: white;
+      border-color: #1D9E75;
+    }
+
+    .btn-ai:hover {
+      background: #0F6E56;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      border-radius: var(--border-radius-lg);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--color-background-primary);
+      border-radius: var(--border-radius-lg);
+      border: 0.5px solid var(--color-border-tertiary);
+      padding: 24px;
+      width: 420px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-row input[type=text],
+    .form-row select,
+    .form-row input[type=number] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      font-size: 13px;
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+    }
+
+    .form-row-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .form-row-check input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    /* Schedule */
+    .schedule-table-wrap {
+      overflow-x: auto;
+    }
+
+    .schedule-table {
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 700px;
+    }
+
+    .schedule-table th {
+      padding: 8px 10px;
+      background: var(--color-background-secondary);
+      border: 0.5px solid var(--color-border-tertiary);
+      font-weight: 500;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .schedule-table td {
+      padding: 0;
+      border: 0.5px solid var(--color-border-tertiary);
+    }
+
+    .cell {
+      width: 60px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 12px;
+      transition: background 0.1s;
+    }
+
+    .cell:hover {
+      filter: brightness(0.92);
+    }
+
+    .cell-M {
+      background: #E1F5EE;
+      color: #0F6E56;
+    }
+
+    .cell-T {
+      background: #EEEDFE;
+      color: #534AB7;
+    }
+
+    .cell-H {
+      background: #FAEEDA;
+      color: #854F0B;
+    }
+
+    .cell-OFF {
+      background: transparent;
+      color: var(--color-text-secondary);
+      font-size: 10px;
+    }
+
+    .cell-empty {
+      background: transparent;
+    }
+
+    .emp-col {
+      padding: 8px 12px;
+      font-weight: 500;
+      font-size: 12px;
+      white-space: nowrap;
+      background: var(--color-background-secondary);
+    }
+
+    .day-header {
+      text-align: center;
+    }
+
+    .day-header .day-num {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .day-header .day-name {
+      font-size: 10px;
+      color: var(--color-text-secondary);
+    }
+
+    .weekend-col {
+      background: var(--color-background-tertiary, #f5f5f5) !important;
+    }
+
+    .market-day {
+      position: relative;
+    }
+
+    .market-badge {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      color: #854F0B;
+    }
+
+    /* AI Panel */
+    .ai-chat {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: var(--border-radius-lg);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .msg-ai {
+      background: var(--color-background-secondary);
+      border: 0.5px solid var(--color-border-tertiary);
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: #534AB7;
+      color: white;
+      align-self: flex-end;
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 0.5px solid var(--color-border-tertiary);
+      margin-top: 12px;
+    }
+
+    .ai-input-row input {
+      flex: 1;
+    }
+
+    .ai-thinking {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--color-text-secondary);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #534AB7;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.3;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    /* Tabs in schedule */
+    .month-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .month-selector select {
+      padding: 6px 10px;
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      font-size: 13px;
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+    }
+
+    /* Cell editor popup */
+    .cell-popup {
+      position: fixed;
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-lg);
+      padding: 8px;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .cell-popup.open {
+      display: block;
+    }
+
+    .cell-popup-opts {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cell-opt {
+      padding: 5px 10px;
+      border-radius: var(--border-radius-md);
+      border: 0.5px solid var(--color-border-tertiary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .cell-opt-M {
+      background: #E1F5EE;
+      color: #0F6E56;
+    }
+
+    .cell-opt-T {
+      background: #EEEDFE;
+      color: #534AB7;
+    }
+
+    .cell-opt-H {
+      background: #FAEEDA;
+      color: #854F0B;
+    }
+
+    .cell-opt-OFF {
+      background: var(--color-background-secondary);
+      color: var(--color-text-secondary);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 0.5px;
+      background: var(--color-border-tertiary);
+    }
+
+    .info-banner {
+      background: #E6F1FB;
+      border: 0.5px solid #B5D4F4;
+      border-radius: var(--border-radius-md);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #185FA5;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+  </style>
+</head>
+
+<body>
+  <h2 class="sr-only">Aplicación de gestión de horarios con IA para equipos de trabajo</h2>
+
+  <div class="app" id="app" style="position:relative;">
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <span>⬡ Turnos</span>
+        <small>Gestión de horarios</small>
+      </div>
+      <nav style="padding: 8px 0;">
+        <div class="nav-item active" data-panel="employees" onclick="switchPanel('employees',this)">
+          <i class="ti ti-users" aria-hidden="true"></i> Empleados
+        </div>
+        <div class="nav-item" data-panel="schedule" onclick="switchPanel('schedule',this)">
+          <i class="ti ti-calendar" aria-hidden="true"></i> Horario
+        </div>
+        <div class="nav-item" data-panel="ai" onclick="switchPanel('ai',this)">
+          <i class="ti ti-sparkles" aria-hidden="true"></i> Planificar con IA
+        </div>
+        <div class="nav-item" data-panel="absences" onclick="switchPanel('absences',this)">
+          <i class="ti ti-alert-triangle" aria-hidden="true"></i> Imprevistos
+        </div>
+      </nav>
+      <div style="padding: 12px 16px; margin-top: auto; border-top: 0.5px solid var(--color-border-tertiary);">
+        <div style="font-size: 11px; color: var(--color-text-secondary);">Mayo 2026</div>
+        <div style="font-size: 11px; color: var(--color-text-secondary); margin-top: 2px;"><span id="emp-count">8</span>
+          empleados activos</div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <h1 id="panel-title">Empleados</h1>
+        <div class="topbar-actions" id="topbar-actions">
+          <button class="btn btn-primary" onclick="openModal('new')"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo
+            empleado</button>
+        </div>
+      </div>
+      <div class="content">
+
+        <!-- EMPLOYEES -->
+        <div class="panel active" id="panel-employees">
+          <div class="section-title">Equipo actual</div>
+          <div class="emp-grid" id="emp-grid"></div>
+        </div>
+
+        <!-- SCHEDULE -->
+        <div class="panel" id="panel-schedule">
+          <div class="month-selector">
+            <label style="font-size:13px;color:var(--color-text-secondary);">Mes:</label>
+            <select id="month-sel" onchange="renderSchedule()">
+              <option value="4">Mayo 2026</option>
+              <option value="5">Junio 2026</option>
+            </select>
+            <button class="btn" onclick="exportSchedule()"><i class="ti ti-download" aria-hidden="true"></i>
+              Exportar</button>
+            <button class="btn" onclick="exportData()">Exportar datos</button>
+          </div>
+          <div class="info-banner">
+            <i class="ti ti-info-circle" style="font-size:15px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+            Haz clic en cualquier celda para editar el turno. Los cambios se guardan automáticamente.
+          </div>
+          <div class="schedule-table-wrap" id="schedule-wrap"></div>
+        </div>
+
+        <!-- AI -->
+        <div class="panel" id="panel-ai">
+          <div class="ai-chat">
+            <div class="ai-messages" id="ai-messages">
+              <div class="msg msg-ai">
+                👋 Hola! Soy tu asistente de planificación de horarios. Conozco a todo tu equipo y las reglas de tu
+                tienda.<br><br>
+                Puedo generarte el horario del mes aplicando automáticamente todas tus reglas: turnos mañana/tarde, días
+                libres, restricciones de menores, mercadillos los miércoles y sábados, etc.<br><br>
+                ¿Quieres que genere una propuesta de horario para Mayo?
+              </div>
+            </div>
+            <div class="ai-input-row">
+              <input type="text" id="ai-input" placeholder="Escribe aquí... ej: Genera el horario de mayo"
+                onkeydown="if(event.key==='Enter')sendAI()">
+              <button class="btn btn-ai" onclick="sendAI()"><i class="ti ti-send" aria-hidden="true"></i> Enviar
+                ↗</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABSENCES -->
+        <div class="panel" id="panel-absences">
+          <div class="section-title">Imprevistos y cambios</div>
+          <div class="info-banner">
+            <i class="ti ti-alert-triangle" style="font-size:15px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+            Registra bajas, ausencias o cambios de última hora. La IA te sugerirá cómo compensar y reorganizar.
+          </div>
+          <div id="absence-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+          <button class="btn btn-primary" onclick="openAbsenceModal()"><i class="ti ti-plus" aria-hidden="true"></i>
+            Registrar imprevisto</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MODAL empleado -->
+    <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h3 id="modal-title">Nuevo empleado</h3>
+        <div class="form-row">
+          <label>Nombre completo</label>
+          <input type="text" id="f-name" placeholder="ej: María García">
+        </div>
+        <div class="form-row">
+          <label>Color identificador</label>
+          <select id="f-color">
+            <option value="purple">Morado</option>
+            <option value="teal">Verde</option>
+            <option value="coral">Coral</option>
+            <option value="blue">Azul</option>
+            <option value="amber">Ámbar</option>
+            <option value="pink">Rosa</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Horas máximas por semana</label>
+          <input type="number" id="f-hours" value="40" min="10" max="40">
+        </div>
+        <div class="form-row">
+          <label>Preferencia de turno</label>
+          <select id="f-pref">
+            <option value="any">Sin preferencia</option>
+            <option value="M">Mañana (8:30h)</option>
+            <option value="T">Tarde (16:00h)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Días libres preferidos</label>
+          <select id="f-days">
+            <option value="">Sin preferencia</option>
+            <option value="L-M">Lunes y Martes</option>
+            <option value="M-X">Martes y Miércoles</option>
+            <option value="X-J">Miércoles y Jueves</option>
+            <option value="J-V">Jueves y Viernes</option>
+            <option value="S-D">Sábado y Domingo</option>
+          </select>
+        </div>
+        <div style="margin: 14px 0 8px; font-size: 12px; color: var(--color-text-secondary);">Condiciones especiales
+        </div>
+        <div class="form-row-check"><input type="checkbox" id="f-minor"><label for="f-minor">Menor de edad (máx. hasta
+            22:00h)</label></div>
+        <div class="form-row-check"><input type="checkbox" id="f-study"><label for="f-study">Estudia (turno reducido
+            posible)</label></div>
+        <div class="form-row-check"><input type="checkbox" id="f-otherjob"><label for="f-otherjob">Tiene otro
+            empleo</label></div>
+        <div class="form-row-check"><input type="checkbox" id="f-exp"><label for="f-exp">Alta experiencia (puede
+            abrir/cerrar solo/a)</label></div>
+        <div class="form-actions">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveEmployee()">Guardar empleado</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CELL POPUP -->
+    <div class="cell-popup" id="cell-popup">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;" id="cell-popup-label"></div>
+      <div class="cell-popup-opts">
+        <div class="cell-opt cell-opt-M" onclick="setCell('M')">M</div>
+        <div class="cell-opt cell-opt-T" onclick="setCell('T')">T</div>
+        <div class="cell-opt cell-opt-H" onclick="setCell('H')">Hora</div>
+        <div class="cell-opt cell-opt-OFF" onclick="setCell('OFF')">Libre</div>
+        <div class="cell-opt" style="background:var(--color-background-secondary);color:var(--color-text-secondary);"
+          onclick="setCell('')">—</div>
+      </div>
+      <div id="hour-input-row" style="display:none;margin-top:8px;">
+        <input type="number" id="hour-input" min="8" max="22" placeholder="Hora inicio (ej: 10)"
+          style="width:100%;padding:6px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);">
+        <button class="btn btn-primary" style="margin-top:6px;width:100%;" onclick="confirmHour()">Confirmar</button>
+      </div>
+    </div>
+
+    <!-- ABSENCE MODAL -->
+    <div class="modal-overlay" id="absence-overlay" onclick="if(event.target===this)closeAbsenceModal()">
+      <div class="modal">
+        <h3>Registrar imprevisto</h3>
+        <div class="form-row">
+          <label>Empleado afectado</label>
+          <select id="a-emp"></select>
+        </div>
+        <div class="form-row">
+          <label>Tipo de imprevisto</label>
+          <select id="a-type">
+            <option value="sick">Baja médica</option>
+            <option value="fired">Despido / Baja voluntaria</option>
+            <option value="personal">Ausencia personal</option>
+            <option value="change">Cambio de turno</option>
+            <option value="request">Solicitud semana especial</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Fecha inicio</label>
+          <input type="text" id="a-start" placeholder="ej: 15/05/2026">
+        </div>
+        <div class="form-row">
+          <label>Fecha fin (si aplica)</label>
+          <input type="text" id="a-end" placeholder="ej: 20/05/2026">
+        </div>
+        <div class="form-row">
+          <label>Notas adicionales</label>
+          <input type="text" id="a-notes" placeholder="ej: Solicita compensar días en semana siguiente">
+        </div>
+        <div class="form-actions">
+          <button class="btn" onclick="closeAbsenceModal()">Cancelar</button>
+          <button class="btn btn-ai" onclick="saveAbsence()"><i class="ti ti-sparkles" aria-hidden="true"></i> Guardar y
+            pedir sugerencia IA</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const COLORS = {
+      purple: { bg: '#EEEDFE', text: '#3C3489', av: '#534AB7' },
+      teal: { bg: '#E1F5EE', text: '#085041', av: '#1D9E75' },
+      coral: { bg: '#FAECE7', text: '#712B13', av: '#D85A30' },
+      blue: { bg: '#E6F1FB', text: '#0C447C', av: '#378ADD' },
+      amber: { bg: '#FAEEDA', text: '#633806', av: '#BA7517' },
+      pink: { bg: '#FBEAF0', text: '#72243E', av: '#D4537E' },
+    };
+
+    let employees = [
+      { id: 1, name: 'Basma', color: 'teal', hours: 40, pref: 'any', days: '', minor: false, study: false, otherjob: false, exp: true },
+      { id: 2, name: 'Amanda', color: 'purple', hours: 40, pref: 'any', days: 'S-D', minor: false, study: false, otherjob: false, exp: true },
+      { id: 3, name: 'Alejandra', color: 'amber', hours: 40, pref: 'T', days: '', minor: false, study: true, otherjob: false, exp: false },
+      { id: 4, name: 'Alfonso', color: 'coral', hours: 40, pref: 'T', days: '', minor: false, study: true, otherjob: false, exp: false },
+      { id: 5, name: 'Danna', color: 'pink', hours: 40, pref: 'any', days: '', minor: false, study: false, otherjob: false, exp: false },
+      { id: 6, name: 'May', color: 'blue', hours: 40, pref: 'M', days: '', minor: false, study: false, otherjob: false, exp: false },
+      { id: 7, name: 'Nahia', color: 'teal', hours: 40, pref: 'any', days: 'L-M', minor: true, study: false, otherjob: false, exp: false },
+      { id: 8, name: 'Gurjot', color: 'purple', hours: 40, pref: 'any', days: '', minor: false, study: false, otherjob: false, exp: true },
+      { id: 9, name: 'Prebhu', color: 'amber', hours: 40, pref: 'M', days: '', minor: false, study: false, otherjob: false, exp: false },
+      { id: 10, name: 'Elena', color: 'coral', hours: 40, pref: 'any', days: '', minor: false, study: false, otherjob: false, exp: true },
+    ];
+    let nextId = 11;
+
+    let scheduleData = {};
+    let absences = [];
+    let editingId = null;
+    let activeCell = null;
+
+    // =========================
+    // LOCAL STORAGE
+    // =========================
+
+    function saveData() {
+      localStorage.setItem('employees', JSON.stringify(employees));
+      localStorage.setItem('scheduleData', JSON.stringify(scheduleData));
+      localStorage.setItem('absences', JSON.stringify(absences));
+    }
+
+    function loadData() {
+      const emp = localStorage.getItem('employees');
+      const sch = localStorage.getItem('scheduleData');
+      const abs = localStorage.getItem('absences');
+
+      if (emp) employees = JSON.parse(emp);
+      if (sch) scheduleData = JSON.parse(sch);
+      if (abs) absences = JSON.parse(abs);
+    }
+
+    function switchPanel(id, el) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('panel-' + id).classList.add('active');
+      el.classList.add('active');
+      const titles = { employees: 'Empleados', schedule: 'Horario', ai: 'Planificar con IA', absences: 'Imprevistos' };
+      document.getElementById('panel-title').textContent = titles[id];
+      const actions = document.getElementById('topbar-actions');
+      if (id === 'employees') actions.innerHTML = '<button class="btn btn-primary" onclick="openModal(\'new\')"><i class="ti ti-plus" aria-hidden></i> Nuevo empleado</button>';
+      else if (id === 'schedule') actions.innerHTML = '<button class="btn btn-ai" onclick="switchPanel(\'ai\',document.querySelector(\'[data-panel=ai]\'))"><i class="ti ti-sparkles" aria-hidden></i> Generar con IA ↗</button>';
+      else actions.innerHTML = '';
+      if (id === 'schedule') renderSchedule();
+      if (id === 'absences') renderAbsences();
+    }
+
+    function renderEmployees() {
+      const g = document.getElementById('emp-grid');
+      g.innerHTML = '';
+      employees.forEach(e => {
+        const c = COLORS[e.color];
+        const initials = e.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+        const tags = [];
+        if (e.minor) tags.push('<span class="tag tag-minor">Menor</span>');
+        if (e.study) tags.push('<span class="tag tag-study">Estudia</span>');
+        if (e.exp) tags.push('<span class="tag tag-exp">Experiencia</span>');
+        if (e.pref === 'M') tags.push('<span class="tag tag-am">Mañana</span>');
+        if (e.pref === 'T') tags.push('<span class="tag tag-pm">Tarde</span>');
+        g.innerHTML += `<div class="emp-card" onclick="openModal(${e.id})">
+      <i class="ti ti-pencil emp-edit" aria-hidden="true"></i>
+      <div class="emp-avatar" style="background:${c.bg};color:${c.text}">${initials}</div>
+      <div class="emp-name">${e.name}</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">${e.hours}h/sem · ${e.days || 'Libres flexibles'}</div>
+      <div class="emp-tags">${tags.join('')}</div>
+    </div>`;
+      });
+      document.getElementById('emp-count').textContent = employees.length;
+    }
+
+    function openModal(id) {
+      editingId = id;
+      const m = document.getElementById('modal-overlay');
+      const title = document.getElementById('modal-title');
+      if (id === 'new') {
+        title.textContent = 'Nuevo empleado';
+        document.getElementById('f-name').value = '';
+        document.getElementById('f-color').value = 'purple';
+        document.getElementById('f-hours').value = '40';
+        document.getElementById('f-pref').value = 'any';
+        document.getElementById('f-days').value = '';
+        document.getElementById('f-minor').checked = false;
+        document.getElementById('f-study').checked = false;
+        document.getElementById('f-otherjob').checked = false;
+        document.getElementById('f-exp').checked = false;
+      } else {
+        const e = employees.find(x => x.id === id);
+        if (!e) return;
+        title.textContent = 'Editar: ' + e.name;
+        document.getElementById('f-name').value = e.name;
+        document.getElementById('f-color').value = e.color;
+        document.getElementById('f-hours').value = e.hours;
+        document.getElementById('f-pref').value = e.pref;
+        document.getElementById('f-days').value = e.days;
+        document.getElementById('f-minor').checked = e.minor;
+        document.getElementById('f-study').checked = e.study;
+        document.getElementById('f-otherjob').checked = e.otherjob;
+        document.getElementById('f-exp').checked = e.exp;
+      }
+      m.classList.add('open');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+    function saveEmployee() {
+      const name = document.getElementById('f-name').value.trim();
+      if (!name) { alert('Introduce un nombre'); return; }
+      const emp = {
+        name, color: document.getElementById('f-color').value,
+        hours: parseInt(document.getElementById('f-hours').value),
+        pref: document.getElementById('f-pref').value,
+        days: document.getElementById('f-days').value,
+        minor: document.getElementById('f-minor').checked,
+        study: document.getElementById('f-study').checked,
+        otherjob: document.getElementById('f-otherjob').checked,
+        exp: document.getElementById('f-exp').checked,
+      };
+      if (editingId === 'new') { emp.id = nextId++; employees.push(emp); }
+      else { const i = employees.findIndex(x => x.id === editingId); if (i >= 0) employees[i] = { ...employees[i], ...emp }; }
+      saveData();
+      closeModal();
+      renderEmployees();
+    }
+
+    // SCHEDULE
+    const DAYS_ES = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    const DAYS_FULL = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const MARKET_DAYS = [3, 6]; // Wed=3, Sat=6 (1-indexed dow)
+
+    function getDaysInMonth(monthOffset) {
+      const base = new Date(2026, 4 + monthOffset, 1);
+      const days = [];
+      while (base.getMonth() === 4 + monthOffset) {
+        days.push(new Date(base));
+        base.setDate(base.getDate() + 1);
+      }
+      return days;
+    }
+
+    function renderSchedule() {
+      const mo = parseInt(document.getElementById('month-sel').value);
+      const days = getDaysInMonth(mo);
+      const wrap = document.getElementById('schedule-wrap');
+      let html = '<table class="schedule-table"><thead><tr>';
+      html += '<th style="min-width:90px">Empleado</th>';
+      days.forEach(d => {
+        const dow = d.getDay(); // 0=Sun
+        const isWeekend = dow === 0 || dow === 6;
+        const isMarket = dow === 3 || dow === 6;
+        html += `<th class="${isWeekend ? 'weekend-col' : ''} ${isMarket ? 'market-day' : ''}">
+      <div class="day-header">
+        <div class="day-num">${d.getDate()}</div>
+        <div class="day-name">${DAYS_FULL[dow === 0 ? 6 : dow - 1]}${isMarket ? ' 🏪' : ''}</div>
+      </div>
+    </th>`;
+      });
+      html += '</tr></thead><tbody>';
+      employees.forEach(emp => {
+        const c = COLORS[emp.color];
+        html += `<tr><td class="emp-col" style="border-left:3px solid ${c.av}">${emp.name}</td>`;
+        days.forEach(d => {
+          const key = `${emp.id}_${d.getDate()}_${mo}`;
+          const val = scheduleData[key] || '';
+          let cls = 'cell-empty', label = '';
+          if (val === 'M') { cls = 'cell-M'; label = 'M'; }
+          else if (val === 'T') { cls = 'cell-T'; label = 'T'; }
+          else if (val === 'OFF') { cls = 'cell-OFF'; label = '—'; }
+          else if (val && !isNaN(val)) { cls = 'cell-H'; label = val; }
+          html += `<td><div class="cell ${cls}" onclick="openCellPopup(event,'${key}','${emp.name}','${d.getDate()}')">${label}</div></td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function openCellPopup(ev, key, name, day) {
+      ev.stopPropagation();
+      activeCell = key;
+      const p = document.getElementById('cell-popup');
+      document.getElementById('cell-popup-label').textContent = `${name} · día ${day}`;
+      document.getElementById('hour-input-row').style.display = 'none';
+      p.style.left = (ev.clientX - 80) + 'px';
+      p.style.top = (ev.clientY + 8) + 'px';
+      p.classList.add('open');
+    }
+    function setCell(val) {
+      if (val === 'H') { document.getElementById('hour-input-row').style.display = 'block'; return; }
+      if (activeCell) {
+        scheduleData[activeCell] = val;
+        saveData();
+        renderSchedule();
+      }
+      document.getElementById('cell-popup').classList.remove('open');
+    }
+    function confirmHour() {
+      const h = document.getElementById('hour-input').value;
+      if (h && !isNaN(h) && h >= 6 && h <= 23) {
+        scheduleData[activeCell] = h;
+        saveData();
+        renderSchedule();
+      }
+      document.getElementById('cell-popup').classList.remove('open');
+    }
+    document.addEventListener('click', () => document.getElementById('cell-popup').classList.remove('open'));
+
+    function exportSchedule() {
+      sendPrompt('Genera un resumen del horario de mayo con el formato de tabla para imprimir, como el que tengo ahora');
+    }
+
+    function exportData() {
+
+      const data = {
+        employees,
+        scheduleData,
+        absences
+      };
+
+      const blob = new Blob([
+        JSON.stringify(data, null, 2)
+      ], {
+        type: 'application/json'
+      });
+
+      const a = document.createElement('a');
+
+      a.href = URL.createObjectURL(blob);
+
+      a.download = 'turnos-backup.json';
+
+      a.click();
+    }
+
+    // AI
+    async function sendAI() {
+      const inp = document.getElementById('ai-input');
+      const msg = inp.value.trim();
+
+      if (!msg) return;
+
+      inp.value = '';
+
+      addMsg(msg, 'user');
+
+      const thinking = document.createElement('div');
+      thinking.className = 'msg msg-ai ai-thinking';
+      thinking.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+
+      document.getElementById('ai-messages').appendChild(thinking);
+
+      scrollChat();
+
+      try {
+
+        const response = await fetch('AQUI_TU_WEBHOOK_N8N', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            employees,
+            scheduleData,
+            absences,
+            prompt: msg
+          })
+        });
+
+        const data = await response.json();
+
+        thinking.remove();
+
+        if (data.schedule) {
+          scheduleData = {
+            ...scheduleData,
+            ...data.schedule
+          };
+
+          saveData();
+          renderSchedule();
+        }
+
+        addMsg(data.message || 'Horario generado correctamente.', 'ai');
+
+      } catch (err) {
+
+        thinking.remove();
+
+        addMsg('Error conectando con n8n.', 'ai');
+
+        console.error(err);
+      }
+    }
+
+    function addMsg(text, who) {
+      const d = document.createElement('div');
+      d.className = 'msg msg-' + who;
+      d.textContent = text;
+      document.getElementById('ai-messages').appendChild(d);
+      scrollChat();
+    }
+    function scrollChat() {
+      const c = document.getElementById('ai-messages');
+      c.scrollTop = c.scrollHeight;
+    }
+
+    // ABSENCES
+    function renderAbsences() {
+      const list = document.getElementById('absence-list');
+      if (!absences.length) { list.innerHTML = '<div style="font-size:13px;color:var(--color-text-secondary)">No hay imprevistos registrados.</div>'; return; }
+      const types = { sick: 'Baja médica', fired: 'Despido/Baja voluntaria', personal: 'Ausencia personal', change: 'Cambio de turno', request: 'Semana especial' };
+      list.innerHTML = absences.map((a, i) => {
+        const emp = employees.find(e => e.id === parseInt(a.emp));
+        const c = emp ? COLORS[emp.color] : COLORS.gray;
+        return `<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px;display:flex;align-items:center;gap:12px">
+      <div style="width:8px;height:8px;border-radius:50%;background:${c.av};flex-shrink:0"></div>
+      <div style="flex:1">
+        <div style="font-weight:500;font-size:13px">${emp ? emp.name : '?'} · ${types[a.type] || a.type}</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">${a.start}${a.end ? ' → ' + a.end : ''} ${a.notes ? '· ' + a.notes : ''}</div>
+      </div>
+      <button class="btn" style="font-size:11px;padding:4px 8px" onclick="absences.splice(${i},1);renderAbsences()">Eliminar</button>
+    </div>`;
+      }).join('');
+    }
+
+    function openAbsenceModal() {
+      const sel = document.getElementById('a-emp');
+      sel.innerHTML = employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+      document.getElementById('absence-overlay').classList.add('open');
+    }
+    function closeAbsenceModal() { document.getElementById('absence-overlay').classList.remove('open'); }
+    function saveAbsence() {
+      const a = {
+        emp: document.getElementById('a-emp').value,
+        type: document.getElementById('a-type').value,
+        start: document.getElementById('a-start').value,
+        end: document.getElementById('a-end').value,
+        notes: document.getElementById('a-notes').value,
+      };
+      absences.push(a);
+      saveData();
+      closeAbsenceModal();
+      renderAbsences();
+      const emp = employees.find(e => e.id === parseInt(a.emp));
+      const types = { sick: 'baja médica', fired: 'despido o baja voluntaria', personal: 'ausencia personal', change: 'cambio de turno', request: 'semana especial' };
+      switchPanel('ai', document.querySelector('[data-panel=ai]'));
+      setTimeout(() => {
+        const msg = `${emp ? emp.name : 'Empleado'} tiene un imprevisto de tipo "${types[a.type]}" del ${a.start}${a.end ? ' al ' + a.end : ''}. ${a.notes ? 'Notas: ' + a.notes + '.' : ''} ¿Cómo reorganizarías el horario para compensarlo?`;
+        document.getElementById('ai-input').value = msg;
+        sendAI();
+      }, 300);
+    }
+    loadData();
+    renderEmployees();
+  </script>
+</body>
+
+</html>
